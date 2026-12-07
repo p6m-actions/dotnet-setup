@@ -34,6 +34,17 @@ case "$phase" in
     targets=()
     while IFS= read -r -d '' f; do targets+=("$f"); done \
       < <(find . -maxdepth 1 -type f \( -name '*.sln' -o -name '*.slnx' \) -print0 | sort -z)
+    # `dotnet sln migrate` leaves App.sln beside the new App.slnx while a repository moves over.
+    # They are one solution: restore the .sln alone, since SDKs before 9.0.200 can't read .slnx.
+    kept=()
+    for f in ${targets[@]+"${targets[@]}"}; do
+      if [[ "$f" == *.slnx ]] && [ -f "${f%.slnx}.sln" ]; then
+        echo "Skipping $f: ${f%.slnx}.sln is the same solution"
+        continue
+      fi
+      kept+=("$f")
+    done
+    targets=(${kept[@]+"${kept[@]}"})
     kind="solution"
     if [ "${#targets[@]}" -eq 0 ]; then
       kind="project"

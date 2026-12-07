@@ -148,6 +148,17 @@ prova.test("each solution at the root is restored by name", opts({ D .. "restore
   t:expect(table.concat(w.calls(), "\n")):equals("restore ./Api.sln\nrestore ./Workers.slnx")
 end)
 
+prova.test("a .sln and .slnx with the same name restore once, as the .sln", opts({ D .. "restore-sln-slnx-pair" }), function(t)
+  local w = world(t)
+  w.file("App.sln", "")
+  w.file("App.slnx", "")
+  w.file("Tools.slnx", "")
+  local r = w.run("restore")
+  t:expect(r.code, r.log):equals(0)
+  t:expect(table.concat(w.calls(), "\n")):equals("restore ./App.sln\nrestore ./Tools.slnx")
+  t:expect(r.log):contains("Skipping ./App.slnx")
+end)
+
 prova.test("without a root solution, each project is restored, outside bin and obj", opts({ D .. "restore-projects" }), function(t)
   local w = world(t)
   w.file("src/Orders/Orders.csproj")

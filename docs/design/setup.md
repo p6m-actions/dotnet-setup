@@ -34,6 +34,11 @@ When `dotnet` isn't on `PATH`, `nuget-cache-dir` is `$HOME/.nuget/packages`.
 When the repository root holds solution files (`.sln` or `.slnx`), the action runs
 `dotnet restore` once for each of them, naming it.
 
+<!-- claim: restore-sln-slnx-pair -->
+When the root holds a `.sln` and a `.slnx` with the same base name, as `dotnet sln migrate` leaves
+them while a repository moves to `.slnx`, the action restores the `.sln` alone. They describe one
+solution, and SDKs before 9.0.200 can't restore a `.slnx`.
+
 <!-- claim: restore-projects -->
 When the root holds no solution, the action runs `dotnet restore` once for each project file
 (`.csproj`, `.fsproj` or `.vbproj`) anywhere in the repository, naming it, and skips anything under
